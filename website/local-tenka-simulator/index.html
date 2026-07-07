@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>浮生社区 - 本地模拟器</title>
+    <meta name="description" content="浮生社区本地伤害模拟器" />
+    <script>
+      try {
+        localStorage.setItem("lang", "sc");
+      } catch (error) {}
+    </script>
+    <script src="../vendor/tenkaassist/js/common.js"></script>
+    <link rel="stylesheet" href="../vendor/tenkaassist/css/common.css" type="text/css" />
+    <link rel="stylesheet" href="../vendor/tenkaassist/simulator/simulator.css" type="text/css" />
+    <script src="../vendor/tenkaassist/js/characterJson.js"></script>
+    <script src="../vendor/tenkaassist/simulator/calculator.v3.js"></script>
+    <script src="../vendor/tenkaassist/simulator/simulator.v3.js?v=20260613-lab-2"></script>
+    <style>
+      :root {
+        --blue: #4f7cff;
+        --blue-soft: #eef4ff;
+        --purple: #7c5cff;
+        --purple-soft: #f1eeff;
+        --green: #20b486;
+        --green-soft: #eafbf4;
+        --text: #121c2a;
+        --muted: #667085;
+        --line: #e5eaf2;
+        --card: #ffffff;
+        --soft: #f7f9fc;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background: #ffffff;
+        color: var(--text);
+        font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+        letter-spacing: 0;
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .bg-dark,
+      .block {
+        background: transparent;
+      }
+
+      .main-container {
+        width: min(1120px, calc(100% - clamp(16px, 4vw, 32px)));
+        max-width: none;
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: clamp(10px, 2vw, 22px) 0 clamp(28px, 5vw, 48px);
+      }
+
+      .sim-app-header {
+        position: relative;
+        top: 0;
+        z-index: 20;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+        padding: 10px 0 12px;
+        background: rgba(255, 255, 255, 0.92);
+      }
+
+      .sim-back {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 9px 14px;
+        background: #fff;
+        color: var(--blue);
+        font-weight: 800;
+        text-decoration: none;
+      }
+
+      .sim-title {
+        min-width: 0;
+        text-align: center;
+      }
+
+      .sim-title strong,
+      .sim-title span {
+        display: block;
+      }
+
+      .sim-title strong {
+        font-size: 26px;
+        line-height: 1.2;
+      }
+
+      .sim-title span {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        height: 32px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: var(--blue-soft);
+        color: var(--blue);
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      #title-sim {
+        margin: 0 0 clamp(12px, 1.6vw, 16px);
+        padding: clamp(14px, 2vw, 22px);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: linear-gradient(135deg, var(--blue-soft), #fff);
+      }
+
+      #title-sim .margin-left {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-left: 0;
+      }
+
+      .titlebox {
+        padding: 0;
+        color: var(--text);
+        font-size: 24px;
+        font-weight: 900;
+      }
+
+      .sim-desc {
+        flex-basis: 100%;
+        margin: 6px 0 0;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .icon-btn,
+      #guide,
+      .logoutBtn,
+      .book-btn {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--blue);
+        font-weight: 800;
+        box-shadow: none;
+      }
+
+      .icon-btn {
+        display: inline-grid;
+        place-items: center;
+        width: auto;
+        height: 36px;
+        margin: 0;
+        padding: 0 14px;
+      }
+
+      .icon-btn .icon {
+        display: none;
+      }
+
+      #guide {
+        min-height: 36px;
+        padding: 0 14px;
+      }
+
+      #simulator {
+        gap: clamp(10px, 1.4vw, 16px);
+        align-items: stretch;
+        justify-content: flex-start;
+        margin: 0;
+        padding: clamp(10px, 2vw, 22px);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 8px 22px rgba(39, 64, 118, 0.06);
+      }
+
+      .sim-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(8px, 1.2vw, 12px);
+      }
+
+      .sim-stat {
+        display: grid;
+        gap: 7px;
+        min-height: clamp(68px, 7vw, 88px);
+        padding: clamp(10px, 1.5vw, 16px);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--soft);
+      }
+
+      .sim-stat span:first-child {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .sim-stat strong,
+      #boss-hp,
+      #cumulative,
+      #turn {
+        color: var(--text);
+        font-size: clamp(15px, 2vw, 22px);
+        line-height: 1.25;
+        font-weight: 900;
+      }
+
+      #cumulative {
+        margin: 0;
+      }
+
+      #boss-container {
+        width: 100%;
+        margin: 0;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #edf2fb;
+      }
+
+      .progress-bar {
+        height: 18px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--green), var(--blue));
+      }
+
+      .sim-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: linear-gradient(135deg, var(--blue-soft), #fff);
+      }
+
+      #bossBuffBtn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .circleImg {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        padding: 5px;
+        background: #fff;
+        border: 1px solid var(--line);
+      }
+
+      .hitAllContainer {
+        gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 8px 12px;
+        background: #fff;
+        color: var(--muted);
+        font-weight: 800;
+      }
+
+      .damage-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(clamp(132px, 30vw, 180px), 1fr));
+        gap: clamp(6px, 1vw, 10px);
+      }
+
+      .damage-grid div {
+        display: grid;
+        grid-template-rows: auto auto;
+        align-content: center;
+        justify-items: center;
+        gap: 2px;
+        min-height: clamp(54px, 5vw, 64px);
+        padding: clamp(9px, 1.2vw, 13px) clamp(10px, 1.2vw, 14px);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #fff;
+        color: var(--muted) !important;
+        text-align: center;
+        overflow: visible;
+      }
+
+      .damage-grid .damage-label,
+      .damage-grid .damage-value {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        font-weight: 800;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: visible;
+        text-align: center;
+      }
+
+      .damage-grid .damage-label {
+        color: var(--muted);
+        font-size: clamp(11px, 1.1vw, 13px);
+      }
+
+      .damage-grid .damage-value {
+        color: var(--ink);
+        font-size: clamp(13px, 1.45vw, 16px);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0;
+      }
+
+      #comp.comp-sim {
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: clamp(6px, 1.2vw, 14px);
+        justify-content: stretch;
+        width: 100%;
+        overflow: visible;
+        padding-bottom: 4px;
+        scrollbar-gutter: stable;
+      }
+
+      #comp > div {
+        display: grid !important;
+        grid-template-rows: auto auto 1fr auto auto auto;
+        justify-items: center;
+        gap: clamp(4px, 0.8vw, 8px);
+        min-width: 0;
+        padding: clamp(8px, 1.2vw, 14px) clamp(5px, 1vw, 10px);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: linear-gradient(180deg, #fff, var(--blue-soft));
+      }
+
+      .character {
+        width: 100%;
+      }
+
+      .img {
+        width: clamp(44px, 6vw, 74px);
+        height: clamp(44px, 6vw, 74px);
+        border-radius: 16px;
+        object-fit: cover;
+        box-shadow: 0 4px 12px rgba(39, 64, 118, 0.10);
+      }
+
+      .ch_border {
+        width: clamp(50px, 6.8vw, 82px);
+        height: clamp(50px, 6.8vw, 82px);
+        border-radius: 18px;
+      }
+
+      .bond-icon {
+        top: 6px;
+        right: 6px;
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: rgba(79, 124, 255, 0.92);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .text-mini {
+        width: 100%;
+        margin-top: 8px;
+        color: var(--text);
+        font-size: clamp(10px, 1.25vw, 14px);
+        font-weight: 900;
+      }
+
+      .act_btn {
+        width: clamp(24px, 3.8vw, 42px);
+        min-height: clamp(22px, 3vw, 30px);
+        margin: 0;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        object-fit: contain;
+      }
+
+      .cd-container,
+      .shd-container {
+        width: min(82px, 100%);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #edf2fb;
+      }
+
+      .cd,
+      .shd {
+        height: 8px;
+        border-radius: 999px;
+      }
+
+      .cd {
+        background: var(--purple);
+      }
+
+      .shd {
+        background: var(--green);
+      }
+
+      .acted {
+        inset: 3px;
+        width: auto;
+        height: auto;
+        border-radius: 16px;
+        background: rgba(18, 28, 42, 0.45);
+      }
+
+      .book-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 42px;
+        height: 32px;
+        margin-bottom: 0 !important;
+        padding: 0;
+      }
+
+      .book-btn .icon {
+        width: 18px;
+        height: 18px;
+      }
+
+      .logoutBtn {
+        justify-self: center;
+        width: 100%;
+        min-width: 0;
+        padding: 10px 18px;
+        background: var(--purple-soft);
+        color: var(--purple);
+      }
+
+      .console,
+      .console-graph {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: calc(100vw - 28px);
+        max-width: 640px;
+        height: auto !important;
+        min-height: 360px;
+        max-height: 76vh;
+        transform: translate(-50%, -50%);
+        padding: 14px 16px 16px;
+        display: none;
+        background: rgba(8, 12, 20, 0.94);
+        color: #f8fbff;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 18px;
+        box-shadow: 0 22px 54px rgba(18, 28, 42, 0.38);
+        z-index: 1000;
+        overflow: auto !important;
+        line-height: 1.7;
+        font-size: 15px;
+        font-weight: 800;
+        word-break: break-word;
+      }
+
+      .console-backdrop {
+        position: fixed;
+        inset: 0;
+        display: none;
+        background: rgba(18, 28, 42, 0.36);
+        z-index: 999;
+      }
+
+      .console-close {
+        position: sticky;
+        top: 0;
+        float: right;
+        margin-left: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 999px;
+        width: 34px;
+        height: 34px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 900;
+      }
+
+      .state-list {
+        display: grid;
+        gap: 0;
+        padding-right: 2px;
+      }
+
+      .state-title {
+        padding: 2px 40px 10px 0;
+        font-size: 18px;
+        font-weight: 900;
+        color: #ffffff;
+      }
+
+      .state-row {
+        display: flex;
+        min-height: 42px;
+        align-items: center;
+        padding: 8px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.72);
+        color: #ffffff;
+      }
+
+      .state-gap {
+        height: 6px;
+      }
+
+      .raw-state {
+        display: block;
+        color: #ffffff;
+        font-weight: 800;
+        line-height: 1.7;
+        white-space: normal;
+        overflow: visible;
+      }
+
+      .raw-state hr {
+        display: block;
+        border: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.72);
+        margin: 8px 0;
+      }
+
+      @media (max-width: 840px) {
+        .main-container {
+          width: calc(100% - 12px);
+          padding-top: 8px;
+        }
+
+        .sim-app-header {
+          gap: 8px;
+          margin-bottom: 10px;
+        }
+
+        .sim-title strong {
+          font-size: clamp(18px, 5vw, 22px);
+        }
+
+        .sim-title span {
+          font-size: 12px;
+        }
+
+        .sim-back,
+        .chip {
+          height: 30px;
+          padding: 0 10px;
+          font-size: 12px;
+        }
+
+        #title-sim {
+          border-radius: 16px;
+        }
+
+        .titlebox {
+          font-size: 22px;
+        }
+
+        .icon-btn,
+        #guide {
+          height: 32px;
+          padding: 0 12px;
+        }
+
+        .sim-desc {
+          font-size: 13px;
+        }
+
+        .sim-stats {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 6px;
+        }
+
+        .sim-stat {
+          min-height: 58px;
+          padding: 8px 6px;
+          gap: 4px;
+          border-radius: 12px;
+        }
+
+        .sim-stat span:first-child {
+          font-size: 10px;
+        }
+
+        .sim-stat strong,
+        #boss-hp,
+        #cumulative,
+        #turn {
+          font-size: clamp(12px, 3.3vw, 15px);
+          line-height: 1.25;
+          word-break: break-word;
+        }
+
+        #boss-container .progress-bar,
+        .progress-bar {
+          height: 14px;
+        }
+
+        .sim-toolbar {
+          padding: 10px;
+        }
+
+        .damage-grid {
+          grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+          overflow: visible;
+          padding-bottom: 0;
+        }
+
+        .damage-grid div {
+          min-height: 58px;
+          padding: 8px 10px;
+        }
+
+        .damage-grid .damage-label {
+          font-size: clamp(11px, 2.7vw, 13px);
+        }
+
+        .damage-grid .damage-value {
+          font-size: clamp(13px, 3.3vw, 15px);
+        }
+
+        #comp.comp-sim {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 6px;
+        }
+
+        #comp > div {
+          min-width: 0;
+          padding: 8px 5px;
+          border-radius: 14px;
+        }
+
+        .bond-icon {
+          width: 18px;
+          height: 18px;
+          font-size: 10px;
+        }
+
+        .cd-container,
+        .shd-container {
+          width: min(54px, 100%);
+        }
+
+        .cd,
+        .shd {
+          height: 7px;
+        }
+
+        .logoutBtn {
+          padding: 9px 12px;
+        }
+
+        .console,
+        .console-graph {
+          width: calc(100vw - 24px);
+          min-height: 330px;
+          max-height: 72vh;
+          padding: 12px 14px 14px;
+          border-radius: 16px;
+          font-size: 14px;
+        }
+
+        .state-title {
+          font-size: 16px;
+        }
+
+        .state-row {
+          min-height: 38px;
+          padding: 7px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="main-sim" class="main-container bg-dark">
+      <div id="title-sim" class="block">
+        <div class="margin-left titleblock">
+          <span id="titlebox" class="titlebox">模拟器</span>
+          <button id="resetBtn" class="icon-btn i-sort ico-sim" onclick="refresh()">
+            <span class="icon" aria-hidden="true">↻</span>
+            重置
+          </button>
+          <button id="guide" class="leaderButton leaderOff" style="display: none; margin-left: 0;">指南</button>
+          <button class="icon-btn i-load ico-sim" onclick="show_graph()">
+            <span class="icon" aria-hidden="true">▥</span>
+            伤害图
+          </button>
+        </div>
+      </div>
+
+      <div id="simulator" class="block">
+        <div class="sim-stats">
+          <article class="sim-stat">
+            <span>Boss 生命</span>
+            <strong id="boss-hp">-</strong>
+          </article>
+          <article class="sim-stat">
+            <span>累计伤害</span>
+            <strong id="cumulative">
+              <span id="bossdef" style="font-size: 0.8rem; display: none">防御中</span>
+              <span id="cumulative-dmg">0</span>
+            </strong>
+          </article>
+          <article class="sim-stat">
+            <span>当前回合</span>
+            <strong id="turn">第 1 回合</strong>
+          </article>
+        </div>
+
+        <div id="boss-container">
+          <div id="boss" class="progress-bar"></div>
+        </div>
+
+        <div class="sim-toolbar">
+          <div id="bossBuffBtn"></div>
+          <span class="hitAllContainer">
+            <input type="checkbox" id="hitAllChkBox" style="pointer-events: none" checked />
+            <span id="hitAllTxt" style="font-size: 0.8rem; padding-right: 0.2rem;">每回合全体受击（默认）</span>
+          </span>
+        </div>
+
+        <div class="damage-grid">
+          <div id="deal">普攻伤害：0</div>
+          <div id="deal_add">追加伤害：0</div>
+          <div id="deal_atv">触发伤害：0</div>
+          <div id="deal_dot">持续伤害：0</div>
+          <div id="deal_ref">反击伤害：0</div>
+        </div>
+
+        <div id="comp" class="comp-sim"></div>
+        <button class="logoutBtn" onclick="loadBefore(); decActNum()">撤销上一步</button>
+      </div>
+    </div>
+    <div id="console-backdrop" class="console-backdrop" onclick="close_console()"></div>
+    <div id="console" class="console" style="display: none" onclick="event.stopPropagation()"></div>
+    <div id="console-graph" class="console-graph" style="display: none" onclick="close_graph()"></div>
+    <script>
+      const damageLabels = {
+        deal: "普攻伤害",
+        deal_add: "追加伤害",
+        deal_atv: "触发伤害",
+        deal_dot: "持续伤害",
+        deal_ref: "反击伤害",
+      };
+
+      function localizeSimulatorText() {
+        const turn = document.getElementById("turn");
+        if (turn) {
+          const turnNum = turn.textContent.match(/\d+/)?.[0] || "1";
+          const next = `第 ${turnNum} 回合`;
+          if (turn.textContent !== next) turn.textContent = next;
+        }
+
+        Object.entries(damageLabels).forEach(([id, label]) => {
+          const node = document.getElementById(id);
+          if (!node) return;
+          const value = node.textContent.match(/[\d,]+(?:\.\d+)?\s*$/)?.[0] || "0";
+          const cleanValue = value.trim();
+          const next = `<span class="damage-label">${label}</span><span class="damage-value">${cleanValue}</span>`;
+          if (node.innerHTML !== next) node.innerHTML = next;
+        });
+      }
+
+      function floatingTitle(idx, mode) {
+        if (idx === -1) return mode === "simple" ? "Boss 简略状态" : "Boss 完整状态";
+        const roleName = window.comp && comp[idx] ? t(comp[idx].name) : `角色 ${idx + 1}`;
+        return mode === "simple" ? `${roleName} 简略状态` : `${roleName} 完整状态`;
+      }
+
+      const simulatorTextReplacements = [
+        [/HP/g, "生命"],
+        [/ATK/g, "攻击"],
+        [/永远/g, "永久"],
+        [/傷害/g, "伤害"],
+        [/攻擊/g, "攻击"],
+        [/狀態/g, "状态"],
+        [/詳情/g, "详情"],
+        [/護盾/g, "护盾"],
+        [/屬性/g, "属性"],
+        [/觸發/g, "触发"],
+        [/發動/g, "发动"],
+        [/防禦/g, "防御"],
+        [/終極/g, "终极"],
+        [/職業/g, "职业"],
+        [/持續/g, "持续"],
+        [/減少/g, "减少"],
+        [/進行/g, "进行"],
+        [/測量/g, "测量"],
+        [/團隊/g, "队伍"],
+        [/隊伍/g, "队伍"],
+        [/將/g, "将"],
+        [/定期刪除/g, "定期删除"],
+        [/狀態列表/g, "状态列表"],
+        [/狀態詳情/g, "状态详情"],
+        [/버프요약/g, "状态列表"],
+        [/버프상세/g, "状态详情"],
+        [/현재 아머 수치/g, "护盾"],
+        [/공퍼증/g, "攻击力*"],
+        [/공고증/g, "攻击力+"],
+        [/일뎀증/g, "普通攻击伤害增加"],
+        [/받일뎀/g, "受到普通攻击伤害"],
+        [/궁뎀증/g, "必杀技伤害增加"],
+        [/받궁뎀/g, "受到必杀技伤害"],
+        [/발뎀증/g, "触发技伤害增加"],
+        [/받발뎀/g, "受到触发技伤害"],
+        [/가뎀증/g, "造成伤害增加"],
+        [/받뎀증/g, "受到伤害"],
+        [/속뎀증/g, "属性相克伤害增加"],
+        [/받속뎀/g, "受到属性相克伤害"],
+        [/직뎀증/g, "职业伤害增加"],
+        [/받직뎀/g, "受到职业伤害"],
+        [/도트뎀/g, "持续伤害"],
+        [/받지뎀/g, "受到持续伤害"],
+        [/가지증/g, "持续伤害增加"],
+        [/아머/g, "护盾"],
+        [/가아증/g, "造成护盾增加"],
+        [/받아증/g, "受到护盾"],
+        [/평추가/g, "普攻追加"],
+        [/평발동/g, "普攻触发"],
+        [/궁추가/g, "必杀追加"],
+        [/궁발동/g, "必杀触发"],
+        [/방발동/g, "防御触发"],
+        [/공발동/g, "攻击触发"],
+        [/행발동/g, "行动触发"],
+        [/방뎀증/g, "对防御状态敌人伤害增加"],
+        [/반격/g, "反击"],
+        [/상시/g, "永久"],
+        [/턴/g, "回合"],
+        [/중첩/g, "层"],
+        [/최대/g, "最大"],
+        [/부여/g, "赋予"],
+        [/발동/g, "触发"],
+        [/미발동/g, "未触发"],
+        [/모두/g, "全体"],
+        [/에게/g, "给"],
+        [/피격/g, "受击"],
+        [/시/g, "时"],
+        [/의/g, "的"],
+        [/방어/g, "防御"],
+        [/공격/g, "攻击"],
+        [/궁/g, "必杀"],
+        [/평/g, "普攻"],
+        [/행동/g, "行动"],
+        [/추가/g, "追加"],
+        [/기본/g, "基础"],
+        [/바알/g, "巴尔"],
+        [/사탄/g, "撒旦"],
+        [/이블리스/g, "伊布力斯"],
+        [/살루시아/g, "赛露西亚"],
+        [/란/g, "兰儿"],
+      ];
+
+      function normalizeSimulatorChinese(content) {
+        return simulatorTextReplacements.reduce((text, [pattern, replacement]) => {
+          return text.replace(pattern, replacement);
+        }, String(content || ""));
+      }
+
+      function sanitizeFloatingHtml(content) {
+        return normalizeSimulatorChinese(content || "暂无状态信息")
+          .replace(/\r/g, "")
+          .replace(/\n/g, "<br>");
+      }
+
+      function openFloatingPanel(title, content) {
+        const panel = document.getElementById("console");
+        const backdrop = document.getElementById("console-backdrop");
+        if (!panel) return;
+        panel.innerHTML = `
+          <button class="console-close" onclick="close_console()" aria-label="关闭">X</button>
+          <div class="raw-state">${sanitizeFloatingHtml(content)}</div>
+        `;
+        if (backdrop) backdrop.style.display = "block";
+        panel.style.display = "block";
+        document.body.classList.add("no-scroll");
+      }
+
+      window.show_simple = function(idx) {
+        if (typeof get_buff_simple !== "function") return;
+        openFloatingPanel(floatingTitle(idx, "simple"), get_buff_simple(idx));
+      };
+
+      window.show_console = function(idx) {
+        if (typeof get_buff_all !== "function") return;
+        let content = get_buff_all(idx);
+        if (typeof lang !== "undefined" && lang != "ko") content = content.replaceAll(" : ", "");
+        openFloatingPanel(floatingTitle(idx, "full"), content);
+      };
+
+      window.close_console = function() {
+        const panel = document.getElementById("console");
+        const backdrop = document.getElementById("console-backdrop");
+        if (!panel) return;
+        panel.style.display = "none";
+        panel.innerHTML = "";
+        if (backdrop) backdrop.style.display = "none";
+        document.body.classList.remove("no-scroll");
+      };
+
+      new MutationObserver(localizeSimulatorText).observe(document.body, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+
+      window.addEventListener("load", () => {
+        document.title = "浮生社区 - 本地模拟器";
+        document.getElementById("titlebox").innerText = "模拟器";
+        document.getElementById("guide").innerText = "指南";
+        document.getElementById("hitAllTxt").innerText = "每回合全体受击（默认）";
+        localizeSimulatorText();
+      });
+    </script>
+  </body>
+</html>

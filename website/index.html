@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>浮生社区</title>
+    <link rel="stylesheet" href="./styles.css?v=20260614-ui-polish-01" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">浮</div>
+        <div>
+          <strong>浮生社区</strong>
+          <span>攻略、社区与浮生助手</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="主导航">
+        <button class="nav-item active" data-view="home">首页</button>
+        <button class="nav-item" data-view="community">社区</button>
+        <button class="nav-item" data-view="guides">攻略</button>
+        <button class="nav-item" data-view="assistant">浮生助手</button>
+        <button class="nav-item" data-view="profile">我的</button>
+      </nav>
+      <div class="topbar-actions">
+        <button class="top-user-card" type="button" data-view="profile" aria-label="查看用户信息">
+          <span class="avatar small">浮</span>
+          <span class="top-user-copy">
+            <strong>浮生旅人</strong>
+            <span>Lv.1 · 0 / 100 EXP</span>
+          </span>
+        </button>
+        <button class="primary-action" data-view="publish">发布帖子</button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="content-panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow" id="viewEyebrow">今日推荐</p>
+            <h1 id="viewTitle">首页</h1>
+            <p id="viewSubtitle">社区动态、攻略库、浮生助手与消息入口</p>
+          </div>
+          <div class="searchbox">
+            <span>⌕</span>
+            <input id="searchInput" type="search" placeholder="搜索攻略、帖子或角色" />
+          </div>
+        </div>
+
+        <div id="homeView" class="view active">
+          <section class="soft-card highlight-card">
+            <div>
+              <span class="chip blue">今日推荐</span>
+              <h2>布魔开荒路线总览</h2>
+              <p>从主线推进、每日体力、角色练度三个维度整理前期路线，避免资源分散。</p>
+              <div class="meta-row">
+                <span>访客攻略</span>
+                <span>1.2w 浏览</span>
+                <span>842 赞</span>
+              </div>
+            </div>
+            <img src="./assets/fusheng_community_hero_v2.png" alt="浮生社区主视觉" />
+          </section>
+
+          <div class="quick-grid">
+            <button class="quick-card" data-view="community">
+              <strong>社区动态</strong>
+              <span>查看讨论、问题与招募</span>
+            </button>
+            <button class="quick-card tinted" data-view="guides">
+              <strong>攻略库</strong>
+              <span>进入分类攻略列表</span>
+            </button>
+            <button class="quick-card tinted" data-view="assistant">
+              <strong>浮生助手</strong>
+              <span>招募筛选与邀请码</span>
+            </button>
+            <button class="quick-card" data-view="profile">
+              <strong>个人中心</strong>
+              <span>消息、收藏和设置</span>
+            </button>
+          </div>
+
+          <div class="split">
+            <section>
+              <div class="block-title">
+                <h2>热门攻略</h2>
+                <button class="link-button" data-view="guides">更多</button>
+              </div>
+              <div id="homeGuideList" class="guide-list"></div>
+            </section>
+            <section>
+              <div class="block-title">
+                <h2>热门社区</h2>
+                <button class="link-button" data-view="community">更多</button>
+              </div>
+              <div id="homePostList" class="post-list"></div>
+            </section>
+          </div>
+        </div>
+
+        <div id="communityView" class="view">
+          <div class="filter-row" id="postFilters"></div>
+          <div id="postList" class="post-list"></div>
+        </div>
+
+        <div id="guidesView" class="view">
+          <div class="filter-row" id="guideFilters"></div>
+          <div id="guideList" class="guide-list"></div>
+        </div>
+
+        <div id="assistantView" class="view">
+          <section class="soft-card highlight-card assistant-hero">
+            <div>
+              <span class="chip blue">浮生助手</span>
+              <h2>布魔工具中心</h2>
+              <p>使用本站本地数据和已搬入公式：组合列表、搜索、注册、全境征才、推荐团队、模拟器、提醒、统计、Lab、标签与收藏，并保持浮生社区的浅色攻略页风格。</p>
+              <div class="meta-row">
+                <span>本站本地数据</span>
+                <span>本地公式计算</span>
+                <span>不依赖原站 API</span>
+              </div>
+            </div>
+            <img src="./assets/fusheng_community_hero_v2.png" alt="浮生助手封面" />
+          </section>
+
+          <div class="assistant-guide-layout tenka-layout tenka-layout-full">
+            <aside class="soft-card recommended-guides tenka-side" hidden>
+              <div class="block-title">
+                <h2>工具导航</h2>
+                <span class="chip green">Tools</span>
+              </div>
+              <div id="assistantToolNav"></div>
+            </aside>
+            <section class="guide-workspace tenka-workspace">
+              <div class="filter-row assistant-filter-row" id="assistantToolFilters"></div>
+              <div id="tenkaToolContent"></div>
+            </section>
+          </div>
+        </div>
+
+        <div id="profileView" class="view">
+          <section class="profile-card">
+            <div class="avatar">浮</div>
+            <h2>浮生旅人</h2>
+            <p>等级 1 · 关注攻略、阵容和全域招募</p>
+            <div class="stats">
+              <div><strong>0</strong><span>获赞</span></div>
+              <div><strong>0</strong><span>关注</span></div>
+              <div><strong>0</strong><span>粉丝</span></div>
+            </div>
+          </section>
+          <div class="menu-list" id="profileMenu"></div>
+        </div>
+
+        <div id="publishView" class="view">
+          <section class="soft-card form-card">
+            <h2>发布帖子</h2>
+            <label>标题<input type="text" placeholder="请输入帖子标题" /></label>
+            <label>分类<select><option>阵容搭配</option><option>活动情报</option><option>招募记录</option></select></label>
+            <label>内容<textarea rows="8" placeholder="分享攻略心得、问题或招募需求"></textarea></label>
+            <button class="primary-action wide">发布</button>
+          </section>
+        </div>
+      </section>
+
+    </main>
+
+    <script src="./vendor/tenkaassist/js/common.js"></script>
+    <script src="./vendor/tenkaassist/js/characterJson.js"></script>
+    <script src="./vendor/tenkaassist/simulator/calculator.v3.js"></script>
+    <script src="./vendor/tenkaassist/make/autocalc.v3.js"></script>
+    <script src="./app.js?v=20260614-ui-polish-01"></script>
+  </body>
+</html>
